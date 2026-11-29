@@ -48,6 +48,7 @@ import './App.css'
 import './TKDPro.css'
 import './TKDFontReadability.css'
 import HeaderAccount from "./HeaderAccount";
+import ClubNotifications from "./ClubNotifications";
 import { ClubLogo, useClubAppearance } from "./ClubAppearance";
 // TKDG_APPROVED_UI_V1: visually approved club UI – no business logic changes.
 import './TKDGreenApproved.css';
@@ -240,8 +241,7 @@ function MemberPortalLayout({ profile, user }) {
     <Box className="main-area" sx={{ width: { xs: '100%', md: 0 }, flex: { xs: '1 1 100%', md: '1 1 0%' }, minWidth: 0, maxWidth: '100%' }}><AppBar position="sticky" elevation={0} className="topbar"><Toolbar className="topbar-toolbar">
       {mobile && <IconButton onClick={() => setMobileOpen(true)} sx={{ mr: 1 }}><MenuIcon/></IconButton>}
       <Box sx={{ flexGrow: 1 }}><Typography className="topbar-eyebrow">CLB TAEKWONDO GREEN / HỘI VIÊN</Typography>
-      <Typography className="topbar-title">{visiblePage || 'Chưa được mở chức năng'}</Typography></Box><HeaderAccount />
-    </Toolbar></AppBar><Box component="main" className="page-content tkg-member-portal">
+      <Typography className="topbar-title">{visiblePage || 'Chưa được mở chức năng'}</Typography></Box><ClubNotifications profile={profile}/><HeaderAccount /></Toolbar></AppBar><Box component="main" className="page-content tkg-member-portal">
             {memberError && <Alert severity="error" sx={{ mb: 2 }}>{memberError}</Alert>}
       {locationError && <Alert severity="warning" sx={{ mb: 2 }}>{locationError}</Alert>}
       <Box className="tkdp-area">
@@ -592,11 +592,7 @@ useEffect(() => {
                 <Typography className="topbar-title">{activePage || "Chưa được cấp quyền"}</Typography>
               </Box>
               
-<IconButton className="notification-button" aria-label="Thông báo" title="Thông báo">
-  <Badge variant="dot" color="error">
-    <NotificationsNoneRounded />
-  </Badge>
-</IconButton>
+<ClubNotifications profile={profile}/>
 
 <HeaderAccount />
 
@@ -673,6 +669,7 @@ useEffect(() => {
       setShowAddMember(false);
       setEditingMember(member);
     } : undefined}
+    tuitionEnabledLocations={clubLocations.filter(loc=>loc.active===true && loc.features?.tuition===true).map(loc=>loc.name)}
     onCollectTuition={profile?.role === 'admin' && allowedPages.includes('Học phí') ? (member) => {
       setTuitionFocusMemberId(member.id);
       setSelected('Học phí');

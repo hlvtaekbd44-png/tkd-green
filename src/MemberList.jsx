@@ -73,6 +73,7 @@ export default function MemberList({
   onAdd,
   onEdit,
   onCollectTuition,
+  tuitionEnabledLocations = [],
   profile,
 }) {
   const [search, setSearch] = useRetainedFilter(`tkd-green:${profile?.uid || profile?.email || 'guest'}:members:search`, "");
@@ -91,6 +92,7 @@ export default function MemberList({
   const [deleteError, setDeleteError] = useState("");
   const [deleteSuccess, setDeleteSuccess] = useState("");
   const isAdmin = profile?.role === "admin";
+  const canCollectFor = student => Boolean(onCollectTuition) && tuitionEnabledLocations.includes(student?.location);
   const closeMenu = () => setActionMenu(null);
   const openAccount = (student) => { closeMenu(); if (isAdmin) setAccountMember(student); };
   const openDelete = (student) => {
@@ -184,22 +186,22 @@ export default function MemberList({
   };
 
   const memberActions = (student, compact = false) => (
-    <Stack direction="row" spacing={0.4} alignItems="center" justifyContent={compact ? "flex-end" : "flex-start"}
-      sx={{ minWidth: 0, width: compact ? "100%" : "auto" }}>
+    <Stack direction="row" spacing={compact ? 0.8 : 0.4} alignItems="center" justifyContent={compact ? "space-between" : "flex-start"}
+      sx={{ minWidth: 0, width: compact ? "100%" : "auto", '& .MuiIconButton-root': compact ? { border: '1px solid', borderColor: 'divider', borderRadius: 2, flex: 1, height: 42, gap: .5 } : {} }}>
       <Tooltip title="Xem hồ sơ">
         <IconButton aria-label={`Xem hồ sơ ${student.name}`} size="small" color="primary" onClick={() => setViewMember(student)}>
-          <VisibilityRounded fontSize="small" />
+          <VisibilityRounded fontSize="small" />{compact && <Typography variant="caption" fontWeight={800}>Xem</Typography>}
         </IconButton>
       </Tooltip>
       {onEdit && canEditMember && <Tooltip title="Sửa hồ sơ">
         <IconButton aria-label={`Sửa hồ sơ ${student.name}`} size="small" onClick={() => onEdit(student)}>
-          <EditRounded fontSize="small" />
+          <EditRounded fontSize="small" />{compact && <Typography variant="caption" fontWeight={800}>Sửa</Typography>}
         </IconButton>
       </Tooltip>}
-      {(onCollectTuition || isAdmin) && <Tooltip title="Thêm thao tác">
+      {(canCollectFor(student) || isAdmin) && <Tooltip title="Thêm thao tác">
         <IconButton size="small" aria-label={`Thao tác với ${student.name}`} aria-haspopup="menu"
           onClick={e => setActionMenu({ anchor: e.currentTarget, student })}>
-          <MoreVertRounded fontSize="small" />
+          <MoreVertRounded fontSize="small" />{compact && <Typography variant="caption" fontWeight={800}>Thêm</Typography>}
         </IconButton>
       </Tooltip>}
     </Stack>
@@ -271,22 +273,27 @@ export default function MemberList({
           <Box sx={{ display: { xs: "grid", md: "none" }, gap: 1.5 }}>
             {filteredStudents.map((student) => (
               <Paper key={student.id} elevation={0} sx={{ p: 1.75, borderRadius: 3, border: "1px solid", borderColor: "divider" }}>
-                <Stack direction="row" spacing={1.5} alignItems="center">
-                  <Avatar sx={{ width: 45, height: 45, bgcolor: "success.dark", color: "common.white", fontWeight: 800 }}>{getInitial(student.name)}</Avatar>
+                <Stack direction="row" spacing={1.2} alignItems="flex-start">
+                  <Avatar sx={{ width: 44, height: 44, flexShrink: 0, bgcolor: "success.dark", color: "common.white", fontWeight: 800 }}>{getInitial(student.name)}</Avatar>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography fontWeight={800} sx={{ overflowWrap: "anywhere" }}>{student.name || "Chưa có tên"}</Typography>
-                    <Typography variant="caption" color="text.secondary">{student.maHoiVienNoiBo || "Chưa cấp ID"} · VTF: {student.maHV || "Chưa cấp"}</Typography>
+                    <Typography fontWeight={800} sx={{ wordBreak: "normal", overflowWrap: "break-word", lineHeight: 1.4 }}>{student.name || "Chưa có tên"}</Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ display:'block', overflowWrap:'break-word' }}>{student.maHoiVienNoiBo || "Chưa cấp ID"} · VTF: {student.maHV || "Chưa cấp"}</Typography>
                   </Box>
+                  <Chip sx={{ flexShrink: 0, maxWidth: 100 }} size="small" variant="outlined" color={getStatusColor(student.status)} label={memberStatus(student.status)} />
                 </Stack>
-                <Divider sx={{ my: 1.5 }} />
+                <Divider sx={{ my: 1.25 }} />
                 <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="caption" color="text.secondary">{student.location || "Chưa có điểm tập"}</Typography>
+                  <Box sx={{ minWidth: 0, flex: 1 }}>
+                    <Typography variant="caption" color="text.secondary">Điểm tập</Typography>
+                    <Typography variant="body2" fontWeight={700} sx={{ overflowWrap:'break-word' }}>{student.location || "Chưa có điểm tập"}</Typography>
+                  </Box>
+                  <Box sx={{ minWidth: 0, flex: 1 }}>
+                    <Typography variant="caption" color="text.secondary">Cấp đai</Typography>
                     <BeltBadge level={student.belt} showName compact />
                   </Box>
-                  <Chip size="small" variant="outlined" color={getStatusColor(student.status)} label={memberStatus(student.status)} />
                 </Stack>
-                <Box sx={{ mt: 1.5 }}>{memberActions(student, true)}</Box>
+                <Divider sx={{ mt:1.25, mb:1 }} />
+                <Box>{memberActions(student, true)}</Box>
               </Paper>
             ))}
           </Box>
@@ -330,7 +337,7 @@ export default function MemberList({
 
       {deleteSuccess && <Alert severity="success" onClose={() => setDeleteSuccess("")}>{deleteSuccess}</Alert>}
       <Menu anchorEl={actionMenu?.anchor || null} open={Boolean(actionMenu)} onClose={closeMenu}>
-        {onCollectTuition && <MenuItem onClick={() => {
+        {canCollectFor(actionMenu?.student) && <MenuItem onClick={() => {
           const selected = actionMenu?.student; closeMenu();
           if (selected) { setViewMember(null); onCollectTuition(selected); }
         }}><PaymentsRounded fontSize="small" sx={{ mr: 1.2 }} />{isQuitMember(actionMenu?.student) ? "Thu nợ cũ" : "Thu học phí"}</MenuItem>}

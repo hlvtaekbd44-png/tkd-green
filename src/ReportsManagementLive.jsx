@@ -64,9 +64,9 @@ function useScopedCollection(collectionName, enabled, role, allowed, selectedLoc
 }
 
 function Kpi({ label, value, note }) {
-  return <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, flex: '1 1 180px' }}>
+  return <Paper variant="outlined" sx={{ p: {xs:1.5,sm:2}, borderRadius: 3, minWidth:0, overflow:'hidden' }}>
     <Typography variant="body2" color="text.secondary">{label}</Typography>
-    <Typography variant="h5" sx={{ fontWeight: 850, my: .75 }}>{value}</Typography>
+    <Typography variant="h5" sx={{ fontWeight: 850, my: .75, fontSize: {xs:'clamp(1.12rem,4.2vw,1.5rem)',sm:'1.48rem'}, overflowWrap:'normal', wordBreak:'keep-all', whiteSpace:'nowrap', letterSpacing:'-0.04em', fontVariantNumeric:'tabular-nums' }}>{value}</Typography>
     {note && <Typography variant="caption" color="text.secondary">{note}</Typography>}
   </Paper>;
 }
@@ -137,21 +137,21 @@ export default function ReportsManagementLive({
         <Typography color="text.secondary" variant="body2">Dữ liệu trực tiếp từ hội viên, thu học phí và đăng ký thi được phân quyền</Typography></Box>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
         <TextField select size="small" label="Điểm tập" value={locations.includes(location) ? location : ALL}
-          onChange={e => onLocationChange?.(e.target.value)} sx={{ minWidth: 190 }}>
+          onChange={e => onLocationChange?.(e.target.value)} sx={{ minWidth: {xs:0,sm:190}, width:{xs:'100%',sm:'auto'} }}>
           {locations.map(x => <MenuItem key={x} value={x}>{x}</MenuItem>)}
         </TextField>
-        <Button startIcon={<DownloadRounded />} variant="contained" onClick={exportExcel}>Xuất báo cáo Excel</Button>
+        <Button startIcon={<DownloadRounded />} variant="contained" onClick={exportExcel} sx={{minHeight:44}}>Xuất báo cáo Excel</Button>
       </Stack>
     </Stack>
     {canTuition && tuition.error && <Alert severity="warning">{tuition.error} Số liệu học phí không được hiển thị.</Alert>}
     {(canCap || canDan) && exams.error && <Alert severity="warning">{exams.error} Số liệu thi không được hiển thị.</Alert>}
     {tuition.loading || exams.loading ? <Alert severity="info">Đang đồng bộ báo cáo từ Firebase...</Alert> : null}
-    <Stack direction="row" gap={1.5} useFlexGap flexWrap="wrap">
+    <Box sx={{ display:'grid', gridTemplateColumns:{xs:'repeat(2,minmax(0,1fr))',md:'repeat(4,minmax(0,1fr))'}, gap:{xs:1,sm:1.5}, minWidth:0 }}>
       <Kpi label="Tổng hội viên" value={members.length.toLocaleString('vi-VN')} />
       <Kpi label="Đang học" value={members.filter(m => m.status === 'Đang học').length.toLocaleString('vi-VN')} />
       {canTuition && !tuition.error && <Kpi label="Học phí đã thu" value={money(totalReceived)} note="Theo toàn bộ phiếu thu đang tải, không giới hạn kỳ" />}
       {(canCap || canDan) && !exams.error && <Kpi label="Đăng ký thi" value={registrations.length.toLocaleString('vi-VN')} note={`${passed} đạt · ${pending} chưa có kết quả`} />}
-    </Stack>
+    </Box>
     {!canTuition && <Alert severity="info">Tài khoản không có quyền xem học phí, báo cáo không tải dữ liệu tài chính.</Alert>}
     {!canCap && !canDan && <Alert severity="info">Tài khoản không có quyền Thi cấp/Thi đẳng, báo cáo không tải dữ liệu thi.</Alert>}
     <div className="tkg-report-charts">
@@ -181,7 +181,7 @@ export default function ReportsManagementLive({
       </Paper>
     </div>
     <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden' }}>
-      <TableContainer><Table size="small"><TableHead><TableRow>
+      <TableContainer sx={{maxWidth:'100%',overflowX:'auto'}}><Table size="small" sx={{minWidth:640}}><TableHead><TableRow>
         {['Điểm tập','Tổng hội viên','Đang học','Tạm nghỉ','Nghỉ học',...(canTuition && !tuition.error ? ['Đã thu'] : []),...((canCap || canDan) && !exams.error ? ['Đăng ký thi'] : [])].map(h => <TableCell key={h}>{h}</TableCell>)}
       </TableRow></TableHead><TableBody>{byLocation.map(r => <TableRow key={r.location} hover>
         <TableCell><Typography fontWeight={750}>{r.location}</Typography></TableCell>
